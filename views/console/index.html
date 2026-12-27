@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>小红书 Bot</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-bookmark" viewBox="0 0 24 24">
+      <path d="M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2z"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>
+      <circle cx="15" cy="7" r="2"/>
+      <circle cx="9" cy="17" r="2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="M15 5l-7 7 7 7"/>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="6" height="6" rx="1"/>
+      <rect x="14" y="4" width="6" height="6" rx="1"/>
+      <rect x="4" y="14" width="6" height="6" rx="1"/>
+      <rect x="14" y="14" width="6" height="6" rx="1"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M18 8a6 6 0 0 0-12 0c0 6-3 7-3 7h18s-3-1-3-7"/>
+      <path d="M10.5 20a2 2 0 0 0 3 0"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="4" y="5.5" width="16" height="15" rx="3"/>
+      <path d="M8 3.5v4M16 3.5v4M4 10h16"/>
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3"/>
+      <path d="M7 9l3 3-3 3M12.5 15h4"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 0 0-14.7-4.6"/>
+      <path d="M4 4v6h6"/>
+      <path d="M4 13a8 8 0 0 0 14.7 4.6"/>
+      <path d="M20 20v-6h-6"/>
+    </symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24">
+      <path d="M4 5h16v11H9l-5 4V5z"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 20s-7.2-4.4-7.2-9.7A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.2 3.3C19.2 15.6 12 20 12 20z"/>
+    </symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3.2"/>
+      <path d="M3.5 20a5.5 5.5 0 0 1 11 0"/>
+      <path d="M18 8v6M15 11h6"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.4"/>
+      <path d="M5 20a7 7 0 0 1 14 0"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3l7.5 2.8v5.4c0 4.5-3 7.7-7.5 9.3-4.5-1.6-7.5-4.8-7.5-9.3V5.8L12 3z"/>
+      <path d="M8.7 12l2.2 2.2 4.4-4.6"/>
+    </symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24">
+      <path d="M3 12h4l2.2-6 4.5 12 2.1-6H21"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3z"/>
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>
+    </symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M15.7 8.3l-2.3 5.1-5.1 2.3 2.3-5.1 5.1-2.3z"/>
+    </symbol>
+  </svg>
+
+    <main class="page">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#i-bookmark"></use></svg>
+          </span>
+          <h1>小红书 Bot <span class="version" id="app-version">v--</span></h1>
+        </div>
+        <div class="header-right">
+          <span class="header-account">
+            <span class="avatar-mini" id="header-avatar" aria-hidden="true">红</span>
+            <span id="header-account-name">读取中</span>
+          </span>
+          <span class="header-status" id="header-service">
+            <span class="dot"></span>
+            <span id="header-service-text">服务状态</span>
+          </span>
+          <button class="icon-button" id="refresh-button" type="button" aria-label="刷新">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-refresh"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="app-tabs" id="main-tabs" role="tablist" aria-label="插件页签">
+        <button class="app-tab active" id="tab-overview" data-tab="overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview">
+          <svg class="icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"></use></svg><span>概览</span>
+        </button>
+        <button class="app-tab" id="tab-today" data-tab="today" type="button" role="tab" aria-selected="false" aria-controls="panel-today">
+          <svg class="icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"></use></svg><span>今天</span>
+        </button>
+        <button class="app-tab" id="tab-notifications" data-tab="notifications" type="button" role="tab" aria-selected="false" aria-controls="panel-notifications">
+          <svg class="icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"></use></svg><span>通知</span><span class="tab-count" id="tab-unread-count" hidden></span>
+        </button>
+        <button class="app-tab" id="tab-follow" data-tab="follow" type="button" role="tab" aria-selected="false" aria-controls="panel-follow">
+          <svg class="icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user-plus"></use></svg><span>关注</span>
+        </button>
+        <button class="app-tab" id="tab-commands" data-tab="commands" type="button" role="tab" aria-selected="false" aria-controls="panel-commands">
+          <svg class="icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-terminal"></use></svg><span>指令</span>
+        </button>
+        <button class="app-tab" id="tab-settings" data-tab="settings" type="button" role="tab" aria-selected="false" aria-controls="panel-settings">
+          <svg class="icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"></use></svg><span>设置</span>
+        </button>
+      </nav>
+
+      <div class="banner" id="banner" role="alert" hidden></div>
+
+      <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="profile-cover" aria-hidden="true">
+          <svg class="cover-mark" viewBox="0 0 24 24"><use href="#i-bookmark"></use></svg>
+        </div>
+
+        <div class="profile">
+          <div class="profile-main">
+            <div class="profile-avatar" id="profile-avatar" aria-hidden="true">红</div>
+            <div>
+              <div class="profile-name-row">
+                <h2 id="account-name">读取中</h2>
+                <span class="login-state" id="account-state"><i></i><span id="account-state-text">检查中</span></span>
+              </div>
+              <p class="profile-meta">
+                <span id="account-meta-primary"></span><br />
+                <span id="account-meta-secondary"></span>
+              </p>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn-primary" id="check-button" type="button">检查登录</button>
+            <button class="btn-text" id="qr-open-button" type="button">扫码登录</button>
+            <button class="btn-text" id="logout-button" type="button">退出登录</button>
+          </div>
+        </div>
+
+        <div class="profile-stats" aria-label="账号概况">
+          <div class="profile-stat"><strong id="stat-ai-actions">--</strong><span>AI 动作</span></div>
+          <div class="profile-stat"><strong id="stat-nurture-rounds">--</strong><span>每轮浏览</span></div>
+          <div class="profile-stat"><strong id="stat-browse-total">--</strong><span>累计浏览</span></div>
+        </div>
+
+        <div class="section-label">运行状态</div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-activity"></use></svg></span>
+            <div class="info-copy">
+              <h3>服务</h3>
+              <p id="service-desc">正在连接服务...</p>
+            </div>
+            <div class="info-side" id="service-side"><span class="dot"></span><span id="service-state-text">--</span></div>
+          </div>
+          <div class="info-row">
+            <span class="info-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"></use></svg></span>
+            <div class="info-copy">
+              <h3>AI 操作</h3>
+              <p id="ai-desc">--</p>
+            </div>
+            <div class="info-side" id="ai-side">--</div>
+          </div>
+          <div class="info-row">
+            <span class="info-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-compass"></use></svg></span>
+            <div class="info-copy">
+              <h3>养号</h3>
+              <p id="nurture-desc">--</p>
+            </div>
+            <div class="info-side"><button class="outline-btn" id="nurture-button" type="button">立即浏览一次</button></div>
+          </div>
+        </div>
+        <p class="overview-note" id="overview-note"></p>
+      </section>
+
+      <section class="tab-panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today" hidden>
+        <div class="page-head">
+          <h2>今天</h2>
+          <div class="page-head-right">
+            <span class="page-note" id="today-date">--</span>
+            <button class="btn-text" id="today-refresh" type="button">刷新</button>
+          </div>
+        </div>
+        <div class="activity-chips" id="today-counts"></div>
+        <div class="activity-list" id="today-events">
+          <div class="notif-empty">点“刷新”看今天的活动。</div>
+        </div>
+        <div class="weekly-block">
+          <div class="weekly-head">
+            <h3>最近 7 天</h3>
+            <span class="page-note">周报</span>
+          </div>
+          <pre class="weekly-report" id="weekly-report">还没有读取周报。</pre>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-notifications" role="tabpanel" aria-labelledby="tab-notifications" hidden>
+        <div class="page-head">
+          <h2>通知</h2>
+          <div class="page-head-right">
+            <span class="notif-total" id="notification-total">未读取</span>
+            <button class="btn-text" id="notification-refresh" type="button">刷新未读</button>
+          </div>
+        </div>
+
+        <div class="category-row" role="tablist" aria-label="通知分区">
+          <button class="category" id="category-mentions" data-category="mentions" type="button" role="tab" aria-selected="false">
+            <span class="category-icon comment">
+              <svg class="icon" viewBox="0 0 24 24"><use href="#i-comment"></use></svg>
+              <span class="count-badge" id="badge-mentions" hidden></span>
+            </span>
+            <span>评论和@</span>
+          </button>
+          <button class="category" id="category-likes" data-category="likes" type="button" role="tab" aria-selected="false">
+            <span class="category-icon likes">
+              <svg class="icon" viewBox="0 0 24 24"><use href="#i-heart"></use></svg>
+              <span class="count-badge" id="badge-likes" hidden></span>
+            </span>
+            <span>赞和收藏</span>
+          </button>
+          <button class="category" id="category-connections" data-category="connections" type="button" role="tab" aria-selected="false">
+            <span class="category-icon follows">
+              <svg class="icon" viewBox="0 0 24 24"><use href="#i-user"></use></svg>
+              <span class="count-badge" id="badge-connections" hidden></span>
+            </span>
+            <span>新增关注</span>
+          </button>
+        </div>
+
+        <div class="notif-list" id="notif-list" role="status" aria-live="polite">
+          <div class="notif-empty">点上面的分类查看通知列表。</div>
+        </div>
+        <p class="footnote">看列表会清掉对应分区的未读；只想看数字用“刷新未读”。</p>
+      </section>
+
+      <section class="tab-panel" id="panel-follow" role="tabpanel" aria-labelledby="tab-follow" hidden>
+        <div class="page-head">
+          <h2>关注用户</h2>
+          <span class="page-note" id="follow-page-note">检查中</span>
+        </div>
+
+        <div class="follow-account">
+          <div class="profile-avatar" id="follow-avatar" aria-hidden="true">红</div>
+          <div class="follow-account-copy">
+            <strong id="follow-name">读取中</strong>
+            <span>关注会使用这个账号</span>
+          </div>
+          <span class="follow-state" id="follow-account-state">
+            <span class="dot"></span><span id="follow-account-state-text">检查中</span>
+          </span>
+        </div>
+
+        <form class="follow-bar" id="follow-form" novalidate>
+          <input
+            id="follow-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="小红书用户主页链接或用户 ID"
+            placeholder="小红书用户主页链接或用户 ID"
+            disabled
+          />
+          <button class="btn-primary" id="follow-button" type="submit" disabled>关注</button>
+        </form>
+        <p class="follow-hint" id="follow-hint">关注复用“小红书私信”平台适配器的同号浏览器；适配器要先启用并登录。</p>
+        <p class="follow-hint follow-result" id="follow-result" role="status"></p>
+
+        <div class="follow-rules">
+          <div class="rule-row">
+            <span class="rule-no">01</span>
+            <p>关注由“小红书私信”适配器的同号浏览器执行。</p>
+          </div>
+          <div class="rule-row">
+            <span class="rule-no">02</span>
+            <p>已经关注过会直接返回，不重复发请求。</p>
+          </div>
+          <div class="rule-row">
+            <span class="rule-no">03</span>
+            <p>结果不明时先别重复点，去主页看看。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-commands" role="tabpanel" aria-labelledby="tab-commands" hidden>
+        <div class="page-head">
+          <h2>快捷指令</h2>
+          <span class="page-note">群聊和私聊都能用</span>
+        </div>
+
+        <div class="command-groups">
+          <section class="command-group">
+            <h3 class="group-title">账号</h3>
+            <div class="command-row"><code>/小红书登录</code><span>扫码登录</span></div>
+            <div class="command-row"><code>/小红书状态</code><span>账号和服务状态</span></div>
+            <div class="command-row"><code>/小红书退出</code><span>清除登录态</span></div>
+          </section>
+          <section class="command-group">
+            <h3 class="group-title">内容</h3>
+            <div class="command-row"><code>/小红书搜索</code><span>搜笔记</span></div>
+            <div class="command-row"><code>/小红书笔记</code><span>看笔记详情</span></div>
+            <div class="command-row"><code>/小红书评论</code><span>看评论</span></div>
+            <div class="command-row"><code>/小红书视频</code><span>发视频</span></div>
+            <div class="command-row"><code>/小红书浏览</code><span>浏览推荐流</span></div>
+          </section>
+          <section class="command-group">
+            <h3 class="group-title">互动</h3>
+            <div class="command-row"><code>/小红书点赞</code><span>点赞</span></div>
+            <div class="command-row"><code>/小红书收藏</code><span>收藏</span></div>
+            <div class="command-row"><code>/小红书关注</code><span>关注用户</span></div>
+            <div class="command-row"><code>/小红书评</code><span>发评论</span></div>
+          </section>
+          <section class="command-group">
+            <h3 class="group-title">通知</h3>
+            <div class="command-row"><code>/小红书通知</code><span>看通知列表</span></div>
+            <div class="command-row"><code>/小红书未读</code><span>只看未读数</span></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <div class="page-head">
+          <h2>设置</h2>
+          <span class="page-note">保存后写回 AstrBot 插件配置</span>
+        </div>
+
+        <div class="settings-tabs" id="settings-tabs" role="tablist" aria-label="设置分类">
+          <button class="settings-tab active" data-settings-tab="ai" type="button" role="tab" aria-selected="true">AI</button>
+          <button class="settings-tab" data-settings-tab="auto" type="button" role="tab" aria-selected="false">自动</button>
+          <button class="settings-tab" data-settings-tab="security" type="button" role="tab" aria-selected="false">安全</button>
+          <button class="settings-tab" data-settings-tab="publish" type="button" role="tab" aria-selected="false">发布</button>
+          <button class="settings-tab" data-settings-tab="activity" type="button" role="tab" aria-selected="false">活动</button>
+          <button class="settings-tab" data-settings-tab="nurture" type="button" role="tab" aria-selected="false">养号</button>
+          <button class="settings-tab" data-settings-tab="service" type="button" role="tab" aria-selected="false">服务</button>
+          <button class="settings-tab" data-settings-tab="video" type="button" role="tab" aria-selected="false">视频</button>
+        </div>
+
+        <form class="settings-form" id="settings-form" novalidate>
+          <section class="settings-group" data-settings-group="ai" aria-label="AI 设置">
+            <div class="setting-row">
+              <div class="setting-copy"><strong>AI 自动操作</strong><p>总开关；关闭后 AI 不再执行任何动作。</p></div>
+              <label class="switch"><input id="setting-ai-enabled" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>允许动作</strong><p>只允许勾选的动作。</p></div>
+              <div class="choice-row">
+                <label class="choice-chip"><input type="checkbox" value="search"><span>搜索</span></label>
+                <label class="choice-chip"><input type="checkbox" value="publish"><span>发布</span></label>
+                <label class="choice-chip"><input type="checkbox" value="interact"><span>互动</span></label>
+                <label class="choice-chip"><input type="checkbox" value="browse"><span>养号</span></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-group" data-settings-group="auto" aria-label="自动互动设置" hidden>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>评论区自动回复</strong><p>定时查看“评论和@”，用 AI 回复新评论。会读取通知列表，可能把该分区标成已读。</p></div>
+              <label class="switch"><input id="setting-auto-reply-enabled" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>只回白名单</strong><p>关闭后，除黑名单外的评论都会自动回复。</p></div>
+              <label class="switch"><input id="setting-auto-reply-whitelist-only" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>每天最多自动回复</strong><p>按自然日计算，防止回复过多。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-auto-reply-daily-limit" type="number" min="1" max="200" step="1" aria-label="每天最多自动回复条数"><span class="field-unit">条</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>自动回复最多字数</strong><p>AI 回复超过这个字数会截断。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-auto-reply-max-chars" type="number" min="10" max="300" step="1" aria-label="自动回复最多字数"><span class="field-unit">字</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>自动检查间隔</strong><p>自动回复和通知转告共用；建议不低于 300 秒。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-automation-poll-seconds" type="number" min="60" max="3600" step="1" aria-label="自动检查间隔秒数"><span class="field-unit">秒</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>第一次启用也处理旧通知</strong><p>关闭时，第一次检查只记下当前通知，不自动回复、不转告。</p></div>
+              <label class="switch"><input id="setting-automation-process-existing" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row setting-row-stack">
+              <div class="setting-copy"><strong>自动回复补充提示词</strong><p>可写说话风格或不能说的话；留空用默认的简短自然回复。</p></div>
+              <div class="setting-control"><textarea class="settings-textarea" id="setting-auto-reply-prompt" rows="3" placeholder="留空用默认"></textarea></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>新通知转告主人</strong><p>把新通知发到一个 QQ 会话；周报也发到同一个目标。</p></div>
+              <label class="switch"><input id="setting-owner-notify-enabled" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>转告目标会话</strong><p>在目标 QQ 会话里发 /小红书转告这里 可自动填入。</p></div>
+              <div class="setting-control"><input class="settings-input" id="setting-owner-notify-target" type="text" autocomplete="off" spellcheck="false" aria-label="转告目标会话"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>转告哪些分区</strong><p>可以多选。</p></div>
+              <div class="choice-row">
+                <label class="choice-chip"><input class="owner-tab-input" type="checkbox" value="mentions"><span>评论和@</span></label>
+                <label class="choice-chip"><input class="owner-tab-input" type="checkbox" value="likes"><span>赞和收藏</span></label>
+                <label class="choice-chip"><input class="owner-tab-input" type="checkbox" value="connections"><span>新增关注</span></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-group" data-settings-group="security" aria-label="安全设置" hidden>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>AI 写操作先确认</strong><p>开启后，AI 发图文、视频、评论、回复、点赞、收藏、关注、通知回复前先挂待确认；在同一个聊天里发 /小红书确认 才执行，发 /小红书放弃 取消。你自己直接发的指令和面板操作不拦。</p></div>
+              <label class="switch"><input id="setting-write-confirm-enabled" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row setting-row-stack">
+              <div class="setting-copy"><strong>自动回复白名单</strong><p>小红书用户 ID 或昵称，一行一个，也可以逗号分隔。</p></div>
+              <div class="setting-control"><textarea class="settings-textarea" id="setting-user-whitelist" rows="3" placeholder="一行一个用户 ID 或昵称"></textarea></div>
+            </div>
+            <div class="setting-row setting-row-stack">
+              <div class="setting-copy"><strong>自动操作黑名单</strong><p>自动回复和通知转告会跳过这些用户。</p></div>
+              <div class="setting-control"><textarea class="settings-textarea" id="setting-user-blacklist" rows="3" placeholder="一行一个用户 ID 或昵称"></textarea></div>
+            </div>
+          </section>
+
+          <section class="settings-group" data-settings-group="publish" aria-label="发布默认值" hidden>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>默认可视范围</strong><p>AI 和指令没有单独指定时使用。</p></div>
+              <div class="setting-control">
+                <select class="settings-input" id="setting-publish-visibility" aria-label="默认可视范围">
+                  <option value="公开可见">公开可见</option>
+                  <option value="仅自己可见">仅自己可见</option>
+                  <option value="仅互关好友可见">仅互关好友可见</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>默认原创声明</strong><p>发布工具没有单独填写时使用。</p></div>
+              <label class="switch"><input id="setting-publish-original" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>默认 AI 生成声明</strong><p>发布工具没有单独填写时使用。</p></div>
+              <label class="switch"><input id="setting-publish-ai" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row setting-row-stack">
+              <div class="setting-copy"><strong>默认带货商品关键词</strong><p>多个商品用逗号或换行分隔；没有绑定商品的账号留空。</p></div>
+              <div class="setting-control"><textarea class="settings-textarea" id="setting-publish-products" rows="2" placeholder="留空不绑定"></textarea></div>
+            </div>
+          </section>
+
+          <section class="settings-group" data-settings-group="activity" aria-label="活动记录与周报" hidden>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>记录今日活动</strong><p>记录回复、互动、发布、自动回复、通知转告等。</p></div>
+              <label class="switch"><input id="setting-activity-enabled" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>记录保留天数</strong><p>超过天数的活动记录会被清理。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-activity-retention" type="number" min="1" max="365" step="1" aria-label="活动记录保留天数"><span class="field-unit">天</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>自动发送每周总结</strong><p>到设定时间后，把过去 7 天概况发到转告目标会话；目标为空时不会发。</p></div>
+              <label class="switch"><input id="setting-weekly-report-enabled" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>周报星期</strong><p>默认周日。</p></div>
+              <div class="setting-control">
+                <select class="settings-input small" id="setting-weekly-report-weekday" aria-label="周报星期">
+                  <option value="1">周一</option>
+                  <option value="2">周二</option>
+                  <option value="3">周三</option>
+                  <option value="4">周四</option>
+                  <option value="5">周五</option>
+                  <option value="6">周六</option>
+                  <option value="7">周日</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>周报发送小时</strong><p>按服务器本地时间。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-weekly-report-hour" type="number" min="0" max="23" step="1" aria-label="周报发送小时"><span class="field-unit">点</span></div>
+            </div>
+          </section>
+
+          <section class="settings-group" data-settings-group="nurture" aria-label="养号设置" hidden>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>养号总开关</strong><p>关闭后不执行浏览养号。</p></div>
+              <label class="switch"><input id="setting-nurture-enabled" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>自动养号</strong><p>按设定间隔自动浏览推荐流。</p></div>
+              <label class="switch"><input id="setting-nurture-auto" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>间隔</strong><p>自动养号的最短间隔按 600 秒执行。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-nurture-interval" type="number" min="600" step="1" aria-label="间隔秒数"><span class="field-unit">秒</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>每轮条数</strong><p>每次浏览推荐流的条数。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-nurture-rounds" type="number" min="1" max="15" step="1" aria-label="每轮条数"><span class="field-unit">条</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>每条等待</strong><p>两条之间的停顿时长。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-nurture-wait" type="number" min="1" max="120" step="1" aria-label="每条等待秒数"><span class="field-unit">秒</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>点赞概率</strong><p>浏览时随机点赞的概率。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-nurture-like" type="number" min="0" max="100" step="0.1" aria-label="点赞概率"><span class="field-unit">%</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>收藏概率</strong><p>浏览时随机收藏的概率。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-nurture-collect" type="number" min="0" max="100" step="0.1" aria-label="收藏概率"><span class="field-unit">%</span></div>
+            </div>
+          </section>
+
+          <section class="settings-group" data-settings-group="service" aria-label="服务设置" hidden>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>服务地址</strong><p>xiaohongshu-mcp 的访问地址。</p></div>
+              <div class="setting-control"><input class="settings-input" id="setting-service-url" type="text" autocomplete="off" spellcheck="false" aria-label="服务地址"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>服务令牌</strong><p>只显示是否已配置，不回显原文。</p></div>
+              <div class="setting-control"><input class="settings-input" id="setting-service-token" type="password" autocomplete="new-password" aria-label="服务令牌"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>请求超时</strong><p>普通接口的超时时间。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-request-timeout" type="number" min="5" step="1" aria-label="请求超时秒数"><span class="field-unit">秒</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>发布超时</strong><p>图文和视频发布接口的超时时间。</p></div>
+              <div class="setting-control"><input class="settings-input small" id="setting-publish-timeout" type="number" min="30" step="1" aria-label="发布超时秒数"><span class="field-unit">秒</span></div>
+            </div>
+          </section>
+
+          <section class="settings-group" data-settings-group="video" aria-label="视频设置" hidden>
+            <div class="setting-row">
+              <div class="setting-copy"><strong>视频共享路径</strong><p>视频下载后映射到主服务时使用的 data 目录。</p></div>
+              <div class="setting-control"><input class="settings-input" id="setting-video-path" type="text" autocomplete="off" spellcheck="false" aria-label="视频共享路径"></div>
+            </div>
+          </section>
+
+          <div class="settings-actions">
+            <button class="btn-primary" id="settings-save" type="submit">保存设置</button>
+            <button class="btn-text" id="settings-cancel" type="button">取消</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="page-footer">数据来自 xiaohongshu-mcp · 关注和私信由“小红书私信”适配器处理</div>
+    </main>
+
+    <div class="modal" id="reply-modal" hidden>
+      <div class="modal-card reply-modal-card" role="dialog" aria-modal="true" aria-labelledby="reply-modal-title">
+        <div class="modal-head">
+          <h2 id="reply-modal-title">回复评论</h2>
+          <button class="close-button" id="reply-close-button" type="button" aria-label="关闭回复评论">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="reply-context" id="reply-context"></div>
+        <textarea class="reply-input" id="reply-input" rows="3" maxlength="500" placeholder="写一条回复"></textarea>
+        <div class="modal-actions">
+          <button class="btn-text" id="reply-cancel" type="button">取消</button>
+          <button class="btn-primary" id="reply-submit" type="button">发送回复</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="qr-modal" hidden>
+      <div class="modal-card qr-modal-card" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+        <div class="modal-head">
+          <h2 id="qr-modal-title">扫码登录</h2>
+          <button class="close-button" id="qr-close-button" type="button" aria-label="关闭扫码登录">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="qr-box" id="qr-box">
+          <img id="qr-image" alt="小红书登录二维码" hidden />
+          <div class="qr-empty" id="qr-empty">点下方按钮生成二维码</div>
+        </div>
+        <p class="qr-hint" id="qr-hint">切换账号请先退出登录；二维码有效期以服务返回为准。</p>
+        <div class="qr-actions">
+          <button class="btn-primary" id="qr-button" type="button">获取登录二维码</button>
+          <button class="btn-text" id="qr-check-button" type="button">检查登录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="logout-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+        <div class="modal-head">
+          <h2 id="logout-modal-title">退出小红书登录？</h2>
+          <button class="close-button" id="logout-close-button" type="button" aria-label="关闭退出登录确认">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <p>会清除服务里保存的登录 cookies，之后需要重新扫码。小红书私信适配器也会受影响。</p>
+        <div class="modal-actions">
+          <button class="btn-text" id="logout-cancel" type="button">取消</button>
+          <button class="btn-primary" id="logout-confirm" type="button">退出登录</button>
+        </div>
+      </div>
+    </div>
+
+    <noscript>这个面板需要 JavaScript 才能读取状态。</noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

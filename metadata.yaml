@@ -1,0 +1,66 @@
+name: astrbot_plugin_xiaohongshu
+display_name: 小红书 Bot
+author: 黯渊
+desc: 基于 xiaohongshu-mcp 的小红书插件：搜索/笔记/评论/点赞收藏/通知/关注/发布/养号，自动回复、通知转告、活动周报；六页签面板；关注复用私信平台适配器
+version: 0.7.0
+repo: ""
+help: |
+  这是小红书 Bot 的 xiaohongshu-mcp 薄适配版。
+  需要先在插件设置里填写 service_url 和 service_token，并启动 xiaohongshu-mcp 服务。
+  插件本身不启动浏览器，不保存聊天用户的 Cookie 到本插件目录；关注由“小红书私信”平台适配器里的同号浏览器执行，使用前要先启用它并登录。
+
+  指令：
+  - /小红书登录   生成扫码登录二维码
+  - /小红书状态   查看服务、登录和养号状态
+  - /小红书退出   清除登录态
+  - /小红书搜索 <关键词> [数量] [排序=最新] [类型=视频] [时间=一周内] [范围=未看过] [位置=同城]
+  - /小红书笔记 <链接或分享文案>
+  - /小红书评论 <链接或分享文案> [数量]
+  - /小红书点赞 / 小红书收藏 <链接或分享文案>
+  - /小红书关注 <用户主页链接或用户 ID>
+  - /小红书主页 <用户主页链接>    /小红书我的主页
+  - /小红书通知 [分区] [数量]   /小红书未读
+  - /小红书回复通知 <评论ID> <内容>   /小红书赞通知 <评论ID>   /小红书取消赞通知 <评论ID>
+  - /小红书视频 <标题> ｜ <正文>    /小红书评 <链接或分享文案> <内容>
+  - /小红书浏览 [轮数]
+  - /小红书今天   /小红书周报 [发]
+  - /小红书转告这里   （仅管理员；把当前 QQ 会话设为通知转告和周报目标）
+  - /小红书确认 / 小红书放弃   （AI 写操作确认开关打开后使用）
+
+  AI 工具：
+  - xhs_publish_note / xhs_publish_video：发布图文/视频，支持定时、原创声明、AI 生成声明、带货商品、可见范围；图文还支持 @ 用户
+  - xhs_search_notes / xhs_note_detail / xhs_note_comments：搜索（支持排序、类型、时间、范围、位置）和读取
+  - xhs_user_profile / xhs_my_profile：看别人的主页和自己的主页（笔记/收藏/点赞）
+  - xhs_like_note / xhs_collect_note / xhs_comment_note / xhs_reply_comment：互动
+  - xhs_follow_user：关注用户；需要用户主页链接或用户 ID
+  - xhs_notifications / xhs_notification_unread：看通知列表和未读数
+  - xhs_reply_notification / xhs_like_notification：回复通知里的评论、给评论点赞或取消
+  - xhs_account_status：查状态
+
+  自动功能：
+  - 评论区自动回复：定时看“评论和@”，可用白名单、每日上限和补充提示词；回复用 AstrBot 当前默认聊天模型
+  - 通知转告主人：把新通知发到一个 QQ 会话；在目标会话发 /小红书转告这里 可直接填目标
+  - 周报：到设定星期和小时后，把最近 7 天活动发到转告目标
+  - 写操作确认：打开后，AI 发内容/互动/回复通知前要在同一个聊天发 /小红书确认；直接指令和面板操作不拦
+  - 自动回复和通知转告读取通知列表时，会把对应分区标成已读
+
+  主要配置（在插件设置里改）：
+  - service_url / service_token / request_timeout / publish_timeout / video_service_data_dir
+  - ai_enabled / ai_actions；nurture_* 养号节奏
+  - automation_poll_seconds / automation_process_existing
+  - auto_reply_enabled / auto_reply_whitelist_only / auto_reply_daily_limit / auto_reply_max_chars / auto_reply_prompt
+  - owner_notify_enabled / owner_notify_target / owner_notify_tabs
+  - write_confirm_enabled / user_whitelist / user_blacklist
+  - publish_default_visibility / publish_default_is_original / publish_default_is_ai_generated / publish_default_products
+  - activity_enabled / activity_retention_days / weekly_report_enabled / weekly_report_weekday / weekly_report_hour
+
+  面板有概览 / 今天 / 通知 / 关注 / 指令 / 设置六个页签；扫码登录、退出登录、回复通知评论都是弹窗。
+  通知页可以给带评论 ID 的评论直接回复或点赞；今天页看今日活动和最近 7 天周报。
+  设置页有 AI / 自动 / 安全 / 发布 / 活动 / 养号 / 服务 / 视频八个子页签；保存会写回插件配置，服务令牌不回显。
+  小红书私信由单独的 AstrBot 平台适配器处理；关注也复用这个适配器，不在这层插件里启动浏览器。
+  当前版本未包含：小红书私信。
+
+views:
+  - name: console
+    target: plugin_page
+    title: 小红书 Bot

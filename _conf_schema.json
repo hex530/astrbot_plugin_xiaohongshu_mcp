@@ -1,0 +1,216 @@
+{
+  "service_url": {
+    "type": "string",
+    "description": "xiaohongshu-mcp 服务地址",
+    "default": "http://172.18.0.1:18060",
+    "hint": "AstrBot 在容器里时，填宿主机在 Docker 内网里的地址；插件只用 HTTP 调用它。"
+  },
+  "service_token": {
+    "type": "string",
+    "description": "xiaohongshu-mcp 访问令牌",
+    "default": "",
+    "secret": true,
+    "hint": "对应服务启动时的 AUTH_TOKEN。"
+  },
+  "request_timeout": {
+    "type": "float",
+    "description": "普通接口超时（秒）",
+    "default": 90
+  },
+  "publish_timeout": {
+    "type": "float",
+    "description": "发布接口超时（秒）",
+    "default": 600,
+    "hint": "视频上传和处理可能更久，必要时调大。"
+  },
+  "video_service_data_dir": {
+    "type": "string",
+    "description": "AstrBot data 目录在 xiaohongshu-mcp 那边的路径",
+    "default": "/opt/astrbot/data",
+    "hint": "QQ/网页消息里的视频会先下载到 AstrBot 的 data 目录，再换成主服务能看到的路径。当前 Docker 部署是 /opt/astrbot/data；如果两边路径一样或不需要换，留空即可。"
+  },
+  "ai_enabled": {
+    "type": "bool",
+    "description": "允许 AI 调用小红书工具",
+    "default": true
+  },
+  "ai_actions": {
+    "type": "string",
+    "description": "AI 允许的动作",
+    "default": "search,publish,interact,browse",
+    "hint": "逗号分隔，可用：search、publish、interact、browse。search 包括搜索、看笔记、看评论、通知列表和通知未读数；interact 包括点赞、收藏、评论、回复和关注。"
+  },
+  "nurture_enabled": {
+    "type": "bool",
+    "description": "浏览养号总开关",
+    "default": true
+  },
+  "nurture_auto": {
+    "type": "bool",
+    "description": "定时自动养号",
+    "default": false
+  },
+  "nurture_interval": {
+    "type": "int",
+    "description": "自动养号间隔（秒）",
+    "default": 3600,
+    "hint": "服务端会按至少 600 秒处理，不会太频繁。"
+  },
+  "nurture_rounds": {
+    "type": "int",
+    "description": "每次浏览条数",
+    "default": 5
+  },
+  "nurture_wait": {
+    "type": "int",
+    "description": "每条之间等待（秒）",
+    "default": 6
+  },
+  "nurture_like_prob": {
+    "type": "float",
+    "description": "浏览时随机点赞概率",
+    "default": 0.2,
+    "hint": "0 到 1 之间。"
+  },
+  "nurture_collect_prob": {
+    "type": "float",
+    "description": "浏览时随机收藏概率",
+    "default": 0.15,
+    "hint": "0 到 1 之间。"
+  },
+  "automation_poll_seconds": {
+    "type": "int",
+    "description": "自动检查通知间隔（秒）",
+    "default": 300,
+    "hint": "评论区自动回复和通知转告共用。打开小红书通知页比较慢，建议不低于 300 秒。"
+  },
+  "automation_process_existing": {
+    "type": "bool",
+    "description": "第一次启用时也处理已有通知",
+    "default": false,
+    "hint": "关闭时，第一次检查只记下当前通知，不自动回复、不转告；之后新出现的才处理。"
+  },
+  "auto_reply_enabled": {
+    "type": "bool",
+    "description": "评论区自动回复",
+    "default": false,
+    "hint": "定时查看“评论和@”通知，用 AI 回复新评论。会读取通知列表，可能把对应分区标成已读。"
+  },
+  "auto_reply_whitelist_only": {
+    "type": "bool",
+    "description": "只自动回复白名单里的用户",
+    "default": true,
+    "hint": "关闭后，除黑名单外的评论都会进入自动回复。"
+  },
+  "auto_reply_daily_limit": {
+    "type": "int",
+    "description": "每天最多自动回复条数",
+    "default": 20,
+    "hint": "按自然日计算，防止回复过多。"
+  },
+  "auto_reply_max_chars": {
+    "type": "int",
+    "description": "自动回复最多字数",
+    "default": 80,
+    "hint": "AI 回复超过这个字数会截断。"
+  },
+  "auto_reply_prompt": {
+    "type": "text",
+    "description": "自动回复补充提示词",
+    "default": "",
+    "hint": "可写说话风格、不能说的话等。留空用默认的简短自然回复。"
+  },
+  "owner_notify_enabled": {
+    "type": "bool",
+    "description": "新通知转告主人",
+    "default": false,
+    "hint": "把新通知发到一个 QQ 会话。需要先在 QQ 会话里发 /小红书转告这里，或填下面的目标会话。"
+  },
+  "owner_notify_target": {
+    "type": "string",
+    "description": "转告目标会话（UMO）",
+    "default": "",
+    "hint": "QQ 私聊或群里发 /小红书转告这里 可自动填入。周报也会发到这里。"
+  },
+  "owner_notify_tabs": {
+    "type": "text",
+    "description": "转告哪些通知分区",
+    "default": "mentions",
+    "hint": "用逗号分隔：mentions（评论和@）、likes（赞和收藏）、connections（新增关注）。"
+  },
+  "write_confirm_enabled": {
+    "type": "bool",
+    "description": "AI 写操作先确认",
+    "default": false,
+    "hint": "AI 发笔记、发视频、评论、回复、点赞、收藏、关注、回复通知、给通知点赞前先生成待确认单；在同一个聊天里发 /小红书确认 执行，/小红书放弃 放弃。面板里手动点的操作、你自己直接发的指令和自动回复不受影响。"
+  },
+  "user_whitelist": {
+    "type": "text",
+    "description": "自动回复白名单",
+    "default": "",
+    "hint": "小红书用户 ID 或昵称，一行一个，也可以逗号分隔。开启“只回名单内”后使用。"
+  },
+  "user_blacklist": {
+    "type": "text",
+    "description": "自动操作黑名单",
+    "default": "",
+    "hint": "小红书用户 ID 或昵称，一行一个，也可以逗号分隔。自动回复和通知转告会跳过这些人。"
+  },
+  "publish_default_visibility": {
+    "type": "string",
+    "description": "默认发布可见范围",
+    "default": "公开可见",
+    "hint": "发布工具没有单独指定可见范围时使用这个值。",
+    "options": [
+      "公开可见",
+      "仅自己可见",
+      "仅互关好友可见"
+    ]
+  },
+  "publish_default_is_original": {
+    "type": "bool",
+    "description": "默认勾选原创声明",
+    "default": false
+  },
+  "publish_default_is_ai_generated": {
+    "type": "bool",
+    "description": "默认勾选 AI 生成声明",
+    "default": false
+  },
+  "publish_default_products": {
+    "type": "text",
+    "description": "默认带货商品关键词",
+    "default": "",
+    "hint": "多个商品用逗号或换行分隔；没有绑定商品的账号不要填。"
+  },
+  "activity_enabled": {
+    "type": "bool",
+    "description": "记录今日活动",
+    "default": true,
+    "hint": "记录回复、互动、发布、自动回复、通知转告等，供面板“今天”和 /小红书周报 使用。"
+  },
+  "activity_retention_days": {
+    "type": "int",
+    "description": "活动记录保留天数",
+    "default": 30,
+    "hint": "超过天数的活动记录会自动清理。"
+  },
+  "weekly_report_enabled": {
+    "type": "bool",
+    "description": "自动发送每周总结",
+    "default": false,
+    "hint": "到设定的星期和时间，把过去 7 天的活动概况发到转告目标会话；目标为空时不会发。"
+  },
+  "weekly_report_weekday": {
+    "type": "int",
+    "description": "周报星期（1 周一 到 7 周日）",
+    "default": 7,
+    "hint": "1 到 7，默认周日。"
+  },
+  "weekly_report_hour": {
+    "type": "int",
+    "description": "周报发送小时（0 到 23）",
+    "default": 20,
+    "hint": "按服务器本地时间，到点后当天补发，默认 20 点。"
+  }
+}
